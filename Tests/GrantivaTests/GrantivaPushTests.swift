@@ -101,6 +101,19 @@ final class GrantivaPushTests: XCTestCase {
         XCTAssertEqual(json["pushEnvironment"] as? String, "production")
     }
 
+    func testTicketBodiesCarryPushFieldsOnlyWhenSet() throws {
+        let ticket = CreateTicketBody(subject: "s", body: "b", submitterId: "u", submitterEmail: nil, deviceHash: "h",
+                                      pushToken: "aabb", pushEnvironment: "production")
+        let message = CreateTicketMessageBody(authorId: "u", body: "b", pushToken: "ff00", pushEnvironment: "sandbox")
+        XCTAssertEqual(try jsonObject(ticket)["pushToken"] as? String, "aabb")
+        XCTAssertEqual(try jsonObject(ticket)["pushEnvironment"] as? String, "production")
+        XCTAssertEqual(try jsonObject(message)["pushToken"] as? String, "ff00")
+        XCTAssertEqual(try jsonObject(message)["pushEnvironment"] as? String, "sandbox")
+
+        let plain = CreateTicketMessageBody(authorId: "u", body: "b", pushToken: nil, pushEnvironment: nil)
+        XCTAssertEqual(Set(try jsonObject(plain).keys), ["authorId", "body"])
+    }
+
     // MARK: - Helpers
 
     private func jsonObject<T: Encodable>(_ value: T) throws -> [String: Any] {

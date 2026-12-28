@@ -76,11 +76,21 @@ internal struct CreateTicketBody: Codable {
     let submitterId: String
     let submitterEmail: String?
     let deviceHash: String
+    /// Optional APNs device token. When set (and the org has a push app for this app's
+    /// bundle ID), the device receives a push when staff reply to the ticket.
+    let pushToken: String?
+    /// APNs environment for `pushToken` ("sandbox"/"production").
+    let pushEnvironment: String?
 }
 
 internal struct CreateTicketMessageBody: Codable {
     let authorId: String
     let body: String
+    /// Optional APNs device token. When set (and the org has a push app for this app's
+    /// bundle ID), the device receives a push when staff reply to the ticket.
+    let pushToken: String?
+    /// APNs environment for `pushToken` ("sandbox"/"production").
+    let pushEnvironment: String?
 }
 
 internal struct SupportTicketResponse: Codable {
