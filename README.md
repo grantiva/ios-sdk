@@ -177,7 +177,8 @@ Your **own backend** reads the entitlement by verifying the JWT against Grantiva
 ## Push Notifications
 
 Register the device's APNs token so the backend can subscribe it to feedback threads
-and push it when an admin replies to a feature you submitted or commented on.
+and push it when an admin replies to a feature you submitted or commented on, or to a
+support ticket.
 
 Apple delivers the token to your `UIApplicationDelegate` — forward it to the SDK:
 
@@ -196,9 +197,17 @@ func application(_ app: UIApplication,
 }
 ```
 
-Once a token is set, it's attached automatically to `feedback.submitFeatureRequest(...)`
-and `feedback.addComment(...)` — the server subscribes the device to that feature's
-thread. Nothing else to call.
+Once a token is set, it's attached automatically to `feedback.submitFeatureRequest(...)`,
+`feedback.addComment(...)`, `feedback.submitTicket(...)` and `feedback.reply(to:body:)` —
+the server subscribes the device to that thread. Nothing else to call. The token is held in
+memory only, so call `setPushToken` on every launch.
+
+The push payload has an `event` at its root, plus the id of the thread to open:
+
+| Reply to | `event` | Id |
+|---|---|---|
+| Feature request | `feedback:admin-reply` | `featureID` |
+| Support ticket | `feedback:ticket-reply` | `ticketID` |
 
 ```swift
 grantiva.setPushToken(deviceToken, environment: .production)  // override detection
@@ -207,8 +216,9 @@ grantiva.clearPushToken()                                     // on opt-out / un
 ```
 
 The APNs environment defaults to `PushEnvironment.detected` (reads the provisioning
-profile, falls back to the build configuration). Thread subscriptions require the org to
-have a linked push app in the dashboard; without one the token is ignored server-side.
+profile, falls back to the build configuration). Feature threads require the org to have a
+linked push app; support tickets require a push app with your app's bundle ID and team ID.
+Without one the token is ignored server-side.
 
 ## Error Handling
 
@@ -288,7 +298,7 @@ used for tracking**, and collected solely for **App Functionality**:
 | Declared type | What it actually is | Where in the code |
 |---|---|---|
 | User ID | The `userId` you pass to `identify(_:)`, sent as `submitterId` / `voterId` / `authorId`. Also the optional `subjectId` you set for entitlement sharing, sent with attestation. | `IdentityProvider`, `FeedbackAPIClient`, `NetworkModels.AttestationRequest` |
-| Device ID | A SHA-256 device fingerprint sent with attestation; a SHA-256 device hash sent with feedback writes for spam prevention; the raw vendor identifier (`identifierForVendor` on iOS, `IOPlatformSerialNumber` on macOS) sent with the heartbeat **only in API-key / simulator mode**; the APNs push token you supply via `setPushToken(_:environment:)`, sent so the backend can subscribe the device to a feedback thread. | `PlatformSupport`, `DeviceHasher`, `HeartbeatAPIClient`, `PushTokenStore` |
+| Device ID | A SHA-256 device fingerprint sent with attestation; a SHA-256 device hash sent with feedback writes for spam prevention; the raw vendor identifier (`identifierForVendor` on iOS, `IOPlatformSerialNumber` on macOS) sent with the heartbeat **only in API-key / simulator mode**; the APNs push token you supply via `setPushToken(_:environment:)`, sent so the backend can subscribe the device to a feedback thread or support ticket. | `PlatformSupport`, `DeviceHasher`, `HeartbeatAPIClient`, `PushTokenStore` |
 | Email Address | Only the optional `email` argument to `feedback.submitTicket(subject:body:email:)`. Nothing is read from the device — the value comes from your UI. If you never pass an email, none is transmitted. | `FeedbackService.submitTicket` |
 | Customer Support | The subject and message bodies of support tickets and ticket replies, typed by the user. | `FeedbackService.submitTicket` / `reply(to:body:)` |
 | Other User Content | Feature request titles and descriptions, and comments on feature requests, typed by the user. | `FeedbackService.submitFeatureRequest` / `addComment(to:body:)` |

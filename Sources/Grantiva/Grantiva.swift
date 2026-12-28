@@ -238,10 +238,10 @@ public class Grantiva {
     ///
     /// Apple delivers the token to your `UIApplicationDelegate`'s
     /// `application(_:didRegisterForRemoteNotificationsWithDeviceToken:)` — forward
-    /// the raw `Data` here. Once set, the token is attached to feedback submissions and
-    /// comments so the backend subscribes this device to those threads and pushes it
-    /// when an admin replies. (Requires the org to have a linked push app; otherwise
-    /// it's silently ignored server-side.)
+    /// the raw `Data` here. Once set, the token is attached to feedback submissions,
+    /// comments, support tickets and ticket replies so the backend subscribes this device
+    /// to those threads and pushes it when an admin replies. (Requires the org to have a
+    /// push app; otherwise it's silently ignored server-side.)
     ///
     /// ```swift
     /// func application(_ app: UIApplication,

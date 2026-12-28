@@ -167,6 +167,11 @@ public actor FeedbackService {
 
     /// Submit a new support ticket.
     ///
+    /// If a push token has been registered via `grantiva.setPushToken(_:environment:)`,
+    /// it is sent with the ticket so this device gets a push when your staff reply. The
+    /// payload carries `event` (`"feedback:ticket-reply"`) and `ticketID`. No-op if the
+    /// org has no push app for this app's bundle ID.
+    ///
     /// - Parameters:
     ///   - subject: Ticket subject (3-200 characters).
     ///   - body: Initial message body (10-5000 characters).
@@ -178,7 +183,9 @@ public actor FeedbackService {
             body: body,
             submitterId: identity.effectiveSubmitterId,
             submitterEmail: email,
-            deviceHash: identity.deviceHash
+            deviceHash: identity.deviceHash,
+            pushToken: pushTokens.token,
+            pushEnvironment: pushTokens.environment?.rawValue
         )
         cache.invalidateTickets()
         return result
@@ -213,6 +220,9 @@ public actor FeedbackService {
 
     /// Reply to a support ticket.
     ///
+    /// Sends the registered push token too, so a ticket submitted before the token was
+    /// available starts receiving pushes for staff replies.
+    ///
     /// - Parameters:
     ///   - ticketId: The ticket UUID.
     ///   - body: The reply message body.
@@ -222,7 +232,9 @@ public actor FeedbackService {
         let result = try await apiClient.addTicketMessage(
             ticketId: ticketId,
             authorId: identity.effectiveSubmitterId,
-            body: body
+            body: body,
+            pushToken: pushTokens.token,
+            pushEnvironment: pushTokens.environment?.rawValue
         )
         cache.invalidateTickets()
         return result

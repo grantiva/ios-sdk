@@ -118,9 +118,9 @@ internal final class FeedbackAPIClient: @unchecked Sendable {
 
     // MARK: - Support Tickets
 
-    func createTicket(subject: String, body: String, submitterId: String, submitterEmail: String?, deviceHash: String) async throws -> SupportTicket {
+    func createTicket(subject: String, body: String, submitterId: String, submitterEmail: String?, deviceHash: String, pushToken: String? = nil, pushEnvironment: String? = nil) async throws -> SupportTicket {
         let url = URL(string: "\(configuration.baseURL)/api/v1/support/tickets")!
-        let ticketBody = CreateTicketBody(subject: subject, body: body, submitterId: submitterId, submitterEmail: submitterEmail, deviceHash: deviceHash)
+        let ticketBody = CreateTicketBody(subject: subject, body: body, submitterId: submitterId, submitterEmail: submitterEmail, deviceHash: deviceHash, pushToken: pushToken, pushEnvironment: pushEnvironment)
         let request = try transport.request(url: url, method: "POST", body: ticketBody)
         let data = try await transport.send(request)
         let response = try JSONDecoder().decode(SupportTicketResponse.self, from: data)
@@ -163,9 +163,9 @@ internal final class FeedbackAPIClient: @unchecked Sendable {
         return (ticket, messages)
     }
 
-    func addTicketMessage(ticketId: UUID, authorId: String, body: String) async throws -> TicketMessage {
+    func addTicketMessage(ticketId: UUID, authorId: String, body: String, pushToken: String? = nil, pushEnvironment: String? = nil) async throws -> TicketMessage {
         let url = URL(string: "\(configuration.baseURL)/api/v1/support/tickets/\(ticketId)/messages")!
-        let messageBody = CreateTicketMessageBody(authorId: authorId, body: body)
+        let messageBody = CreateTicketMessageBody(authorId: authorId, body: body, pushToken: pushToken, pushEnvironment: pushEnvironment)
         let request = try transport.request(url: url, method: "POST", body: messageBody)
         let data = try await transport.send(request)
         let response = try JSONDecoder().decode(TicketMessageResponse.self, from: data)
