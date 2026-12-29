@@ -24,6 +24,7 @@
 
 ### Features
 
+- New installs: `grantiva.reportInstall()` tells Grantiva once when someone opens the app for the first time after downloading it from the App Store, which sends the `app.installed` webhook (Pro and up). Opt-in: nothing changes unless you call it.
 - Support tickets: `feedback.submitTicket(...)` and `feedback.reply(to:body:)` now send the token registered via `setPushToken(_:environment:)`, so the device gets a push when staff reply. Payload: `event` = `feedback:ticket-reply` and `ticketID`. Requires a push app with the app's bundle ID; requests are unchanged when no token is set.
 - What's New: new `grantiva.whatsNew` service delivering version-targeted release notes — `getReleaseNotes(forceRefresh:)`, `markSeen(_:)`, and `clearCache()`, plus the `ReleaseNote` model. The backend returns only the notes this device should see (published, for a version the device upgraded *past*, not yet marked seen), newest first; the device's app version is read server-side from its attested profile, so there is nothing to send or configure. Notes are cached in-memory for 5 minutes by default. Additive and backward compatible. **Unattested clients (iOS Simulator, API-key builds) always receive an empty list** — release notes are keyed to the attested device profile, which a simulator never creates.
 
