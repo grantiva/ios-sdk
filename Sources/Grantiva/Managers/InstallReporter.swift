@@ -53,11 +53,13 @@ extension InstallReporter {
 
     /// In the keychain like the rest of the SDK's state, because `UserDefaults` is a required-reason API.
     enum Mark {
-        private static let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: "com.grantiva.sdk.installs",
-            kSecAttrAccount as String: "reported",
-        ]
+        private static var query: [String: Any] {
+            [
+                kSecClass as String: kSecClassGenericPassword,
+                kSecAttrService as String: "com.grantiva.sdk.installs",
+                kSecAttrAccount as String: "reported",
+            ]
+        }
 
         @Sendable static func isSet() -> Bool {
             SecItemCopyMatching(query as CFDictionary, nil) == errSecSuccess
