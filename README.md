@@ -220,6 +220,37 @@ profile, falls back to the build configuration). Feature threads require the org
 linked push app; support tickets require a push app with your app's bundle ID and team ID.
 Without one the token is ignored server-side.
 
+## New Installs
+
+Get an `app.installed` webhook when someone opens your app for the first time:
+
+```swift
+.task { await grantiva.reportInstall() }
+```
+
+Call it at every launch. Each download is reported once. Reinstalls, updates, TestFlight and Xcode builds
+don't count, and neither do people who downloaded the app more than a week before they got a version with
+this call. The webhook needs the Pro plan or higher:
+
+```json
+{
+  "event": "app.installed",
+  "timestamp": "2026-12-29T17:41:07Z",
+  "data": {
+    "install_id": "0E1B3C0A-6B0F-4F57-9D50-0D7A4B5B7F11",
+    "bundle_id": "com.example.app",
+    "team_id": "TEAM123456",
+    "installed_at": "2026-12-29T17:40:21Z",
+    "country": "DE",
+    "app_version": "1.2",
+    "platform": "iOS"
+  }
+}
+```
+
+`X-Grantiva-Signature` is `sha256=` and the hex HMAC-SHA256 of the raw body, keyed with the webhook's secret.
+A delivery can arrive more than once, so skip an `install_id` you have seen. `country` can be missing.
+
 ## Error Handling
 
 ```swift
@@ -331,7 +362,10 @@ features, disclose the corresponding items:
 4. **If your support form has an email field** (the `GrantivaUI` `SubmitTicketView` does) — you
    are collecting an **Email Address** for App Functionality. Whatever your users type there is
    transmitted verbatim; the SDK does not validate, redact, or hash it.
-5. **Never check "Used for Tracking"** on Grantiva's account — the SDK does not track, and its
+5. **If you call `reportInstall()`** — Apple's identifier for the download and its date are sent for people
+   who downloaded the app within the last week, to count new installs. That is **Device ID** and **Product
+   Interaction** used for **Analytics**. The server keeps only a hash of the identifier, for 30 days.
+6. **Never check "Used for Tracking"** on Grantiva's account — the SDK does not track, and its
    manifest asserts so.
 
 Two things worth telling your users plainly in your privacy policy: free-text feedback is stored

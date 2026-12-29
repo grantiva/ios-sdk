@@ -232,6 +232,39 @@ public class Grantiva {
         identity.subjectId
     }
 
+    // MARK: - Installs
+
+    /// Tell Grantiva when someone opens the app for the first time after downloading it from the App Store.
+    ///
+    /// Your webhooks for `app.installed` then get it right away. Call this at every launch: it reports a
+    /// download only once, and sends nothing for reinstalls, updates, people who already had the app for more
+    /// than a week, TestFlight and Xcode builds. It attests the device first if that hasn't happened yet.
+    /// It never throws. A report that fails is sent at the next launch.
+    ///
+    /// ```swift
+    /// .task { await grantiva.reportInstall() }
+    /// ```
+    ///
+    /// It adds Apple's signed app transaction to what your app sends, so check your App Privacy answers.
+    /// See "What you must add to your own app's privacy disclosure" in the README.
+    public func reportInstall() async {
+        let client = InstallAPIClient(
+            configuration: configuration,
+            transport: AuthenticatedTransport(
+                configuration: configuration,
+                teamId: teamId,
+                getToken: { [tokenManager] in tokenManager.getValidToken() },
+                refreshToken: backgroundRefreshToken
+            )
+        )
+        await InstallReporter(
+            download: InstallReporter.appStoreDownload,
+            isDone: InstallReporter.Mark.isSet,
+            markDone: InstallReporter.Mark.set,
+            send: { try await client.report($0) }
+        ).report()
+    }
+
     // MARK: - Push Notifications
 
     /// Register the device's APNs push token with the SDK.
